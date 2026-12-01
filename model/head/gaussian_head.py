@@ -141,13 +141,22 @@ class GaussianHead(BaseTaskHead):
         else:
             raise NotImplementedError
 
-        prediction = []
-        bin_logits = []
-        density = []
         occ_xyz = metas['occ_xyz'].to(self.zero_tensor.device)
         occ_label = metas['occ_label'].to(self.zero_tensor.device)
         occ_cam_mask = metas['occ_cam_mask'].to(self.zero_tensor.device)
         sampled_xyz, sampled_label = self._sampling(occ_xyz, occ_label, None)
+        output = self._predict(representation, sampled_xyz, apply_loss_layers, **kwargs)
+        output.update(sampled_label=sampled_label, sampled_xyz=sampled_xyz, occ_mask=occ_cam_mask)
+        return output
+
+    def forward_occ(self, representation, metas=None, **kwargs):
+        query = metas['occ_xyz'].to(self.zero_tensor.device).flatten(1, 3)
+        return self._predict(representation, query, [len(representation) - 1], **kwargs)
+
+    def _predict(self, representation, sampled_xyz, apply_loss_layers, **kwargs):
+        prediction = []
+        bin_logits = []
+        density = []
         for idx in apply_loss_layers:
             gaussians = representation[idx]['gaussian']
 
@@ -188,9 +197,6 @@ class GaussianHead(BaseTaskHead):
             'pred_occ': prediction,
             'bin_logits': bin_logits,
             'density': density,
-            'sampled_label': sampled_label,
-            'sampled_xyz': sampled_xyz,
-            'occ_mask': occ_cam_mask,
             'final_occ': final_prediction,
             'gaussian': representation[-1]['gaussian'],
             'gaussians': [r['gaussian'] for r in representation]

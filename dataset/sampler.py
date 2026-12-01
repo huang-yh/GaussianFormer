@@ -9,6 +9,34 @@ import torch.distributed as dist
 T_co = TypeVar('T_co', covariant=True)
 
 
+class StudyEpochSampler(Sampler[int]):
+    """Seek in one fixed epoch permutation without loading skipped frames."""
+
+    def __init__(self, dataset, seed, shuffle=True):
+        self.dataset = dataset
+        self.seed = seed
+        self.shuffle = shuffle
+        self.set_epoch(0)
+
+    def set_epoch(self, epoch, start=0):
+        if not 0 <= start <= len(self.dataset):
+            raise ValueError('Study sampler offset is outside the epoch')
+        self.epoch = epoch
+        self.start = start
+        self.dataset.set_epoch(epoch)
+
+    def __iter__(self):
+        if self.shuffle:
+            generator = torch.Generator().manual_seed(self.seed + self.epoch)
+            indices = torch.randperm(len(self.dataset), generator=generator).tolist()
+        else:
+            indices = range(len(self.dataset))
+        return iter(indices[self.start:])
+
+    def __len__(self):
+        return len(self.dataset) - self.start
+
+
 class CustomDistributedSampler(Sampler[T_co]):
     r"""Sampler that restricts data loading to a subset of the dataset.
 

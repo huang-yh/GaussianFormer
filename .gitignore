@@ -164,6 +164,12 @@ ckpts
 data
 .DS_Store
 out
+/.agents/
+/.aws/
+/.codex/
+*.pth
+*.sqlite
+*.sqlite-*
 checkpoint_utils.py
 launch_phigent.sh
 /*.png

@@ -1,4 +1,5 @@
 import os
+import json
 from copy import deepcopy
 import numpy as np
 from pyquaternion import Quaternion
@@ -22,6 +23,7 @@ class NuScenesDataset(Dataset):
         num_samples=0,
         vis_scene_index=-1,
         phase='train',
+        frame_manifest=None,
         return_keys=[
             'img',
             'projection_mat',
@@ -33,6 +35,7 @@ class NuScenesDataset(Dataset):
             'cam_positions',
             'focal_positions'
         ],
+        augmentation_seed=None,
     ):
         self.data_path = data_root
         data = mmengine.load(imageset)
@@ -42,6 +45,8 @@ class NuScenesDataset(Dataset):
 
         self.data_aug_conf = data_aug_conf
         self.test_mode = (phase != 'train')
+        self.augmentation_seed = augmentation_seed
+        self.epoch = 0
         self.pipeline = []
         for t in pipeline:
             self.pipeline.append(OPENOCC_TRANSFORMS.build(t))
@@ -49,7 +54,14 @@ class NuScenesDataset(Dataset):
         self.sensor_types = ['CAM_FRONT', 'CAM_FRONT_RIGHT', 'CAM_FRONT_LEFT', 
             'CAM_BACK', 'CAM_BACK_LEFT', 'CAM_BACK_RIGHT']
         self.return_keys = return_keys
-        if vis_scene_index >= 0:
+        self.frozen_frames = None
+        if frame_manifest:
+            if vis_scene_index >= 0 or vis_indices is not None or num_samples:
+                raise ValueError('Frozen frames cannot be combined with dataset subsampling')
+            with open(frame_manifest) as stream:
+                self.frozen_frames = json.load(stream)['frames']
+            self.keyframes = [self.keyframes[row['source_index']] for row in self.frozen_frames]
+        elif vis_scene_index >= 0:
             frame = self.keyframes[vis_scene_index]
             num_frames = len(self.scene_infos[frame[0]])
             self.keyframes = [(frame[0], i) for i in range(num_frames)]
@@ -99,18 +111,44 @@ class NuScenesDataset(Dataset):
             rotate = 0
         return resize, resize_dims, crop, flip, rotate
 
+    def set_epoch(self, epoch):
+        self.epoch = epoch
+
     def __getitem__(self, index):
-        scene_token, index = self.keyframes[index]
-        info = deepcopy(self.scene_infos[scene_token][index])
-        input_dict = self.get_data_info(info)
+        if self.augmentation_seed is None or self.test_mode:
+            return self._get_item(index)
+        # Workers can change after a restart. Seed the current NumPy transforms
+        # from the ordered manifest index instead of the worker's RNG position.
+        state = np.random.get_state()
+        seed = np.random.SeedSequence([self.augmentation_seed, self.epoch, index])
+        try:
+            np.random.seed(seed.generate_state(4))
+            return self._get_item(index)
+        finally:
+            np.random.set_state(state)
+
+    def _get_item(self, index):
+        input_dict = self.get_frame_info(index)
 
         if self.data_aug_conf is not None:
             input_dict["aug_configs"] = self._sample_augmentation()
         for t in self.pipeline:
             input_dict = t(input_dict)
-        
-        return_dict = {k: input_dict[k] for k in self.return_keys}
-        return return_dict
+
+        return {k: input_dict[k] for k in self.return_keys}
+
+    def get_frame_info(self, index):
+        scene_token, scene_index = self.keyframes[index]
+        info = deepcopy(self.scene_infos[scene_token][scene_index])
+        input_dict = self.get_data_info(info)
+        input_dict['scene_token'] = scene_token
+        if self.frozen_frames is not None:
+            if not input_dict['sample_idx']:
+                input_dict['sample_idx'] = os.path.basename(input_dict['pts_filename'])
+            frame = self.frozen_frames[index]
+            if (frame['scene_token'], frame['sample_idx']) != (scene_token, input_dict['sample_idx']):
+                raise ValueError(f'Frozen frame identity changed at index {index}')
+        return input_dict
     
     def get_data_info(self, info):
         f = 0.0055

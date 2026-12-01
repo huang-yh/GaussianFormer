@@ -1,4 +1,12 @@
 <!-- # Towards building an object-centric autonomous driving system based on Gaussians -->
+## nuScenes initialization study
+
+This research project compares learned and depth-guided Gaussian centers in the original GaussianFormer. At 12,800 centers, depth guidance increased the refined occupied-voxel hit rate from 13.65% to 36.68%, while semantic mIoU decreased by 6.80 percentage points and occupancy IoU by 5.77 points in the matched one-epoch run.
+
+[Study results and figures](docs/study/README.md) · [Reproduction instructions](docs/study/REPRODUCE.md)
+
+## Upstream GaussianFormer
+
 ![logo](./assets/logo.png)
 
 We build object-centric autonomous driving systems based on Gaussians!

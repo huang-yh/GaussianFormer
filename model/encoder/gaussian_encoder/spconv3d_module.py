@@ -18,6 +18,7 @@ class SparseConv3D(BaseModule):
         use_out_proj=False,
         kernel_size=5,
         use_multi_layer=False,
+        average_duplicates=False,
         init_cfg=None,
         **kwargs,
     ):
@@ -49,6 +50,7 @@ class SparseConv3D(BaseModule):
         self.get_xyz = partial(cartesian, pc_range=pc_range, use_sigmoid=(xyz_activation=="sigmoid"))
         self.register_buffer('pc_range', torch.tensor(pc_range, dtype=torch.float))
         self.register_buffer('grid_size', torch.tensor(grid_size, dtype=torch.float))
+        self.average_duplicates = average_duplicates
 
     def forward(self, instance_feature, anchor):
         # anchor: b, g, 11
@@ -71,13 +73,21 @@ class SparseConv3D(BaseModule):
         spatial_shape = (self.pc_range[3:] - self.pc_range[:3]) / self.grid_size
         spatial_shape = spatial_shape.to(torch.int32)
 
+        features = instance_feature.flatten(0, 1)
+        if self.average_duplicates:
+            batched_indices, inverse, counts = torch.unique(
+                batched_indices, dim=0, return_inverse=True, return_counts=True)
+            summed = features.new_zeros((len(batched_indices), features.shape[1]))
+            features = summed.index_add(0, inverse, features) / counts[:, None]
+
         input = spconv.SparseConvTensor(
-            instance_feature.flatten(0, 1), # bg, c
+            features,
             indices=batched_indices, # bg, 4
             spatial_shape=spatial_shape,
             batch_size=bs)
 
         output = self.layer(input)
-        output = output.features.unflatten(0, (bs, g))
+        features = output.features[inverse] if self.average_duplicates else output.features
+        output = features.unflatten(0, (bs, g))
 
         return self.output_proj(output)

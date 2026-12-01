@@ -109,3 +109,36 @@ class MeanIoU:
         # logger.info(f'iou: {occ_iou}')
         
         return miou * 100, occ_iou * 100
+
+
+SURROUNDOCC_CLASSES = (
+    'barrier', 'bicycle', 'bus', 'car', 'construction_vehicle', 'motorcycle',
+    'pedestrian', 'traffic_cone', 'trailer', 'truck', 'driveable_surface',
+    'other_flat', 'sidewalk', 'terrain', 'manmade', 'vegetation',
+)
+
+
+def surroundocc_metric():
+    return MeanIoU(list(range(1, 17)), 17, SURROUNDOCC_CLASSES, True, 17,
+                   filter_minmax=False)
+
+
+def surroundocc_confusion(predictions, targets, mask):
+    """Rows are target labels and columns are predictions in the released taxonomy."""
+    mask = mask.reshape(-1).bool() & (targets.reshape(-1) != 0)
+    pred = predictions.reshape(-1)[mask].long()
+    target = targets.reshape(-1)[mask].long()
+    return torch.bincount(target * 18 + pred, minlength=18 * 18).reshape(18, 18)
+
+
+def surroundocc_scores(confusion):
+    matrix = np.asarray(confusion, dtype=np.int64)
+    diagonal = np.diag(matrix)
+    union = matrix.sum(axis=0) + matrix.sum(axis=1) - diagonal
+    per_class = {name: (float(diagonal[i] / union[i]) if union[i] else None)
+                 for i, name in enumerate(SURROUNDOCC_CLASSES, 1)}
+    defined = [score for score in per_class.values() if score is not None]
+    occupied_hit = int(matrix[1:17, :17].sum())
+    occupied_union = int(matrix[1:17].sum() + matrix[17, :17].sum())
+    return dict(per_class_iou=per_class, semantic_miou=float(np.mean(defined)) if defined else None,
+                occupancy_iou=occupied_hit / occupied_union if occupied_union else None)

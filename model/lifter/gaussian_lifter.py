@@ -1,7 +1,7 @@
 import torch, torch.nn as nn
 from mmseg.registry import MODELS
 from .base_lifter import BaseLifter
-from ..utils.safe_ops import safe_inverse_sigmoid
+from ..utils.safe_ops import safe_inverse_sigmoid, safe_sigmoid
 
 
 @MODELS.register_module()
@@ -18,6 +18,8 @@ class GaussianLifter(BaseLifter):
         pts_init=False,
         xyz_activation="sigmoid",
         scale_activation="sigmoid",
+        center_init="learned",
+        pc_range=None,
         **kwargs,
     ):
         super().__init__()
@@ -26,6 +28,16 @@ class GaussianLifter(BaseLifter):
         self.xyz_act = xyz_activation
         self.scale_act = scale_activation
         assert not (pts_init and anchor_grad)
+        if center_init not in ("learned", "pseudo_lidar", "hybrid", "lidar"):
+            raise ValueError(f"Unsupported center initialization: {center_init}")
+        if pts_init and center_init != "learned":
+            raise ValueError("Choose either pts_init or center_init")
+        if center_init != "learned" and xyz_activation != "sigmoid":
+            raise ValueError("Study point initialization requires Cartesian sigmoid XYZ")
+        if center_init == "hybrid" and num_anchor % 2:
+            raise ValueError("Hybrid requires an even Gaussian count")
+        self.center_init = center_init
+        self.pc_range = pc_range
         
         xyz = torch.rand(num_anchor, 3, dtype=torch.float)
         if xyz_activation == "sigmoid":
@@ -53,7 +65,7 @@ class GaussianLifter(BaseLifter):
 
         self.num_anchor = num_anchor
         self.anchor = nn.Parameter(
-            torch.tensor(anchor, dtype=torch.float32),
+            anchor.clone(),
             requires_grad=anchor_grad,
         )
         self.anchor_init = anchor
@@ -62,26 +74,38 @@ class GaussianLifter(BaseLifter):
             requires_grad=feat_grad,
         )
 
+    @torch.no_grad()
     def init_weights(self):
-        self.anchor.data = self.anchor.data.new_tensor(self.anchor_init)
+        self.anchor.copy_(self.anchor_init)
         if self.instance_feature.requires_grad:
-            torch.nn.init.xavier_uniform_(self.instance_feature.data, gain=1)
+            torch.nn.init.xavier_uniform_(self.instance_feature, gain=1)
 
-    def forward(self, ms_img_feats, metas, **kwargs):
+    def forward(self, ms_img_feats, metas, center_diagnostics=False, **kwargs):
         batch_size = ms_img_feats[0].shape[0]
         instance_feature = torch.tile(
             self.instance_feature[None], (batch_size, 1, 1)
         )
-        if self.pts_init:
-            if self.xyz_act == "sigmoid":
-                xyz = safe_inverse_sigmoid(metas['anchor_points'])
-            anchor = torch.cat([
-                xyz, torch.tile(self.anchor[None, :, 3:], (batch_size, 1, 1))], dim=-1)
+        if self.pts_init or self.center_init != "learned":
+            anchor = self.anchor[None].expand(batch_size, -1, -1)
+            point_count = self.num_anchor // 2 if self.center_init == "hybrid" else self.num_anchor
+            points = metas['anchor_points']
+            if points.shape != (batch_size, point_count, 3) or points.dtype != torch.float32:
+                raise ValueError(f"anchor_points must be float32 [B,{point_count},3]")
+            xyz = safe_inverse_sigmoid(points) if self.xyz_act == "sigmoid" else points
+            first = self.num_anchor - point_count
+            replaced = torch.cat([xyz, anchor[:, first:, 3:]], dim=-1)
+            anchor = torch.cat([anchor[:, :first], replaced], dim=1) if first else replaced
         else:
             anchor = torch.tile(self.anchor[None], (batch_size, 1, 1))
 
-        return {
+        outputs = {
             'rep_features': instance_feature,
             'representation': anchor,
             'anchor_init': self.anchor.clone()
         }
+        if center_diagnostics:
+            if self.pc_range is None:
+                raise ValueError("Initial Cartesian center diagnostics require pc_range")
+            bounds = anchor.new_tensor(self.pc_range)
+            outputs['initial_means'] = safe_sigmoid(anchor[..., :3]) * (bounds[3:] - bounds[:3]) + bounds[:3]
+        return outputs

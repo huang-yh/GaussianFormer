@@ -8,6 +8,7 @@ import math
 from copy import deepcopy
 
 from . import OPENOCC_TRANSFORMS
+from .nuscenes_geometry import GRID_SHAPE, POINT_RANGE, VOXEL_SIZE
 
 
 @OPENOCC_TRANSFORMS.register_module()
@@ -481,7 +482,7 @@ class LoadOccupancySurroundOcc(object):
         self.use_sweeps = use_sweeps
         self.perturb = perturb
 
-        xyz = self.get_meshgrid([-50, -50, -5.0, 50, 50, 3.0], [200, 200, 16], 0.5)
+        xyz = self.get_meshgrid(POINT_RANGE, GRID_SHAPE, VOXEL_SIZE)
         self.xyz = np.concatenate([xyz, np.ones_like(xyz[..., :1])], axis=-1) # x, y, z, 4
 
     def get_meshgrid(self, ranges, grid, reso):
@@ -503,7 +504,7 @@ class LoadOccupancySurroundOcc(object):
         if os.path.exists(label_file):
             label = np.load(label_file)
 
-            new_label = np.ones((200, 200, 16), dtype=np.int64) * 17
+            new_label = np.full(GRID_SHAPE, 17, dtype=np.int64)
             new_label[label[:, 0], label[:, 1], label[:, 2]] = label[:, 3]
 
             mask = new_label != 0
@@ -511,7 +512,7 @@ class LoadOccupancySurroundOcc(object):
             results['occ_label'] = new_label if self.semantic else new_label != 17
             results['occ_cam_mask'] = mask
         elif self.use_sweeps:
-            new_label = np.ones((200, 200, 16), dtype=np.int64) * 17
+            new_label = np.full(GRID_SHAPE, 17, dtype=np.int64)
             mask = new_label != 0
             results['occ_label'] = new_label if self.semantic else new_label != 17
             results['occ_cam_mask'] = mask

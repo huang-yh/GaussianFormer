@@ -3,10 +3,11 @@
 # except:
 #     print('Load Occupancy Visualization Tools Failed.')
 import time, argparse, os.path as osp, os
+from contextlib import nullcontext
 import torch, numpy as np
 import torch.distributed as dist
 
-from mmengine import Config
+from mmengine import Config, DictAction
 from mmengine.runner import set_random_seed
 from mmengine.logging import MMLogger
 from mmseg.models import build_segmentor
@@ -26,7 +27,26 @@ def main(local_rank, args):
 
     # load config
     cfg = Config.fromfile(args.py_config)
+    if args.cfg_options:
+        cfg.merge_from_dict(args.cfg_options)
     cfg.work_dir = args.work_dir
+    study = cfg.get('study')
+    if study is not None:
+        from dataset.nuscenes_depth import sha256_file
+        from misc.nuscenes_study import (configure_study, environment, read_manifest,
+                                         verify_study_inputs, write_json)
+        if args.gpus != 1 or cfg.val_loader.batch_size != 1 or cfg.amp:
+            raise ValueError('Study evaluation requires one GPU, FP32 and batch size one')
+        if not args.resume_from or not osp.isfile(args.resume_from):
+            raise ValueError('Study evaluation requires an explicit existing --resume-from checkpoint')
+        configure_study(cfg, args.seed)
+        verify_study_inputs(cfg, ('val',))
+        checkpoint_model_config = cfg.to_dict()['model']
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        os.makedirs(args.work_dir, exist_ok=True)
+        cfg.dump(osp.join(args.work_dir, 'resolved_eval.py'))
 
     # init DDP
     if args.gpus > 1:
@@ -90,7 +110,8 @@ def main(local_rank, args):
         cfg.train_loader,
         cfg.val_loader,
         dist=distributed,
-        val_only=True)
+        val_only=True,
+        seed=args.seed if study is not None else None)
     
     # resume and load
     cfg.resume_from = ''
@@ -105,6 +126,13 @@ def main(local_rank, args):
     if cfg.resume_from and osp.exists(cfg.resume_from):
         map_location = 'cpu'
         ckpt = torch.load(cfg.resume_from, map_location=map_location)
+        if study is not None:
+            checkpoint_identity = ckpt.get('run_identity')
+            val_hash = sha256_file(cfg.study.val_manifest)
+            if (not checkpoint_identity or checkpoint_identity['val_manifest_sha256'] != val_hash
+                    or checkpoint_identity['config']['model'] != checkpoint_model_config
+                    or checkpoint_identity['seed'] != args.seed):
+                raise ValueError('Checkpoint model, seed or validation manifest differs from the run')
         raw_model.load_state_dict(ckpt.get("state_dict", ckpt), strict=True)
         print(f'successfully resumed.')
     elif cfg.load_from:
@@ -121,28 +149,27 @@ def main(local_rank, args):
                 refine_load_from_sd(state_dict), strict=False))
         
     print_freq = cfg.print_freq
-    from misc.metric_util import MeanIoU
-    miou_metric = MeanIoU(
-        list(range(1, 17)),
-        17, #17,
-        ['barrier', 'bicycle', 'bus', 'car', 'construction_vehicle',
-         'motorcycle', 'pedestrian', 'traffic_cone', 'trailer', 'truck',
-         'driveable_surface', 'other_flat', 'sidewalk', 'terrain', 'manmade',
-         'vegetation'],
-         True, 17, filter_minmax=False)
+    from misc.metric_util import surroundocc_metric
+    miou_metric = surroundocc_metric()
     miou_metric.reset()
 
     my_model.eval()
     os.environ['eval'] = 'true'
 
-    with torch.no_grad():
+    recorder = nullcontext()
+    if study is not None and study.collect_frame_stats:
+        from misc.gaussian_metrics import FrameRecorder, summarize_records
+        recorder = FrameRecorder(osp.join(args.work_dir, 'frames.jsonl'))
+    start = time.perf_counter()
+    with torch.no_grad(), recorder as frame_recorder:
         for i_iter_val, data in enumerate(val_dataset_loader):
             
             for k in list(data.keys()):
                 if isinstance(data[k], torch.Tensor):
                     data[k] = data[k].cuda()
             input_imgs = data.pop('img')
-            result_dict = my_model(imgs=input_imgs, metas=data)
+            result_dict = my_model(imgs=input_imgs, metas=data,
+                                   center_diagnostics=frame_recorder is not None)
             if 'final_occ' in result_dict:
                 for idx, pred in enumerate(result_dict['final_occ']):
                     pred_occ = pred
@@ -162,12 +189,25 @@ def main(local_rank, args):
                     #         True, 0)
                     miou_metric._after_step(pred_occ, gt_occ, occ_mask)
                     # breakpoint()
+                if frame_recorder is not None:
+                    frame_recorder.update(result_dict, data)
             
             if i_iter_val % print_freq == 0 and local_rank == 0:
                 logger.info('[EVAL] Iter %5d'%(i_iter_val))
                     
     miou, iou2 = miou_metric._after_epoch()
     logger.info(f'mIoU: {miou}, iou2: {iou2}')
+    if study is not None:
+        manifest = read_manifest(cfg.study.val_manifest)
+        validation = dict(native_miou_percent=float(miou), native_occupancy_percent=float(iou2),
+                          seconds=time.perf_counter() - start, checkpoint=osp.abspath(cfg.resume_from),
+                          checkpoint_sha256=sha256_file(cfg.resume_from),
+                          epoch=ckpt['epoch'], identity=checkpoint_identity, environment=environment(),
+                          full_validation=len(manifest['frames']) == manifest['source_size'],
+                          validation_frames=len(manifest['frames']))
+        if frame_recorder is not None:
+            validation.update(summarize_records(frame_recorder.records))
+        write_json(osp.join(args.work_dir, 'evaluation.json'), validation)
     miou_metric.reset()
     
     if writer is not None:
@@ -182,6 +222,7 @@ if __name__ == '__main__':
     parser.add_argument('--resume-from', type=str, default='')
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--vis-occ', action='store_true', default=False)
+    parser.add_argument('--cfg-options', nargs='+', action=DictAction)
     args = parser.parse_args()
     
     ngpus = torch.cuda.device_count()

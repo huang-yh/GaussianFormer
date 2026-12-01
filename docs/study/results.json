@@ -1,0 +1,657 @@
+{
+  "backbone_sha256": "91d8a649e007663121a64c0511d486fff1d421b77d61359399dd0a821fe633e8",
+  "cache": {
+    "bytes": 5317095424,
+    "gpu_hours": 7.756935322264519
+  },
+  "cameras": 6,
+  "dataset": "nuScenes v1.0 trainval and SurroundOcc",
+  "depth_settings": {
+    "dtype": "float32",
+    "encoder": "vits",
+    "input_size": 518,
+    "max_depth": 80,
+    "revision": "82782f58a65958dc33461d11444019576ce27237",
+    "schema": 1,
+    "weights": "9203e538d35255c90dda4b7fedb47ff33fe725497bcca3b1e53b3a65ee63f0cb"
+  },
+  "epochs": 1,
+  "experiment_source_sha256": "4b83fba7a4994509938352201da4b4a60d347ba9a488536628aa4c64ef340558",
+  "gaussian_count": 12800,
+  "gpu": "NVIDIA A40",
+  "main": {
+    "learned": {
+      "checkpoint_sha256": "180143b36562868054dc3122335536fd10bfcac5fb24960f93cbabe829269492",
+      "evaluation_seconds": 3618.192928507924,
+      "inference": {
+        "allocated_peak_bytes": 2062101504,
+        "frames": 100,
+        "frames_per_second": 1.4781821924356067,
+        "median_cache_seconds": 0.0,
+        "median_center_seconds": 1.932494342327118e-06,
+        "median_seconds": 0.6899964017793536,
+        "p95_cache_seconds": 0.0,
+        "p95_center_seconds": 2.4551525712013243e-06,
+        "p95_seconds": 0.698516973014921,
+        "reserved_peak_bytes": 2506096640
+      },
+      "metrics": {
+        "centers": {
+          "final": {
+            "hit_rate": 0.13647714528991528,
+            "invalid_fraction": 0.000801083028742316,
+            "mean_nearest_l1_m": 4.653590026584481,
+            "out_of_range_fraction": 0.0,
+            "skipped_frames": 0
+          },
+          "initial": {
+            "hit_rate": 0.06544190791659744,
+            "invalid_fraction": 0.0006186788710749294,
+            "mean_nearest_l1_m": 6.209617825728185,
+            "out_of_range_fraction": 0.0,
+            "skipped_frames": 0
+          }
+        },
+        "full": {
+          "occupancy_iou": 0.22436536068926374,
+          "per_class_iou": {
+            "barrier": 0.1301045294121676,
+            "bicycle": 0.07141895864174358,
+            "bus": 0.1955951870051531,
+            "car": 0.24507755756866073,
+            "construction_vehicle": 0.024471873830638514,
+            "driveable_surface": 0.3377511972114855,
+            "manmade": 0.0397782898227949,
+            "motorcycle": 0.08994760475400505,
+            "other_flat": 0.15395982056987656,
+            "pedestrian": 0.08983040707761059,
+            "sidewalk": 0.16877270796651023,
+            "terrain": 0.1599673191188941,
+            "traffic_cone": 0.012511843924261017,
+            "trailer": 0.07056102791690216,
+            "truck": 0.15394945652889352,
+            "vegetation": 0.10865723773765987
+          },
+          "semantic_miou": 0.12827218869295356
+        },
+        "in_frustum": {
+          "occupancy_iou": 0.2204738333736245,
+          "per_class_iou": {
+            "barrier": 0.1294109095655992,
+            "bicycle": 0.07151372370923334,
+            "bus": 0.19656508641780626,
+            "car": 0.2444807854744148,
+            "construction_vehicle": 0.02452426519681982,
+            "driveable_surface": 0.32848361138184073,
+            "manmade": 0.0398489730821518,
+            "motorcycle": 0.08997151025188087,
+            "other_flat": 0.15480119898571545,
+            "pedestrian": 0.08986367484244741,
+            "sidewalk": 0.16889617585723832,
+            "terrain": 0.15948121730594814,
+            "traffic_cone": 0.012488256636228916,
+            "trailer": 0.07061190238682591,
+            "truck": 0.15415701992580108,
+            "vegetation": 0.10870932172998744
+          },
+          "semantic_miou": 0.12773797704687123
+        }
+      },
+      "native_scores": {
+        "native_miou_percent": 12.827217346057296,
+        "native_occupancy_percent": 22.436491012573242
+      },
+      "training": {
+        "backward_peak_bytes": 9845724160,
+        "forward_peak_bytes": 9842373632,
+        "frames": 28130,
+        "frames_per_second": 0.5113639946354375,
+        "iteration_seconds": 55009.739236831665,
+        "median_cache_seconds": 0.0,
+        "median_center_seconds": 3.46451997756958e-06,
+        "median_data_seconds": 0.00012087821960449219,
+        "median_seconds": 1.9542468786239624,
+        "optimizer_peak_bytes": 1186131968,
+        "p95_cache_seconds": 0.0,
+        "p95_center_seconds": 5.356129258871077e-06,
+        "p95_data_seconds": 0.00019598007202148438,
+        "p95_seconds": 1.9609020352363586,
+        "reserved_peak_bytes": 11165237248
+      },
+      "training_gpu_hours": 15.364780833853615
+    },
+    "pseudo_lidar": {
+      "checkpoint_sha256": "ec3ce55f61910ffb3ab9e037bbf06cebc6ea0e99fd38689fcdb683ff16b7d461",
+      "evaluation_seconds": 3427.977841883898,
+      "inference": {
+        "allocated_peak_bytes": 2162648576,
+        "fallback_frequency": 0.0,
+        "frames": 100,
+        "frames_per_second": 0.2949825446130136,
+        "mean_candidate_count": 5782864.71,
+        "mean_unique_fraction": 1.0,
+        "median_cache_seconds": 0.0,
+        "median_center_seconds": 2.27853022236377,
+        "median_seconds": 3.342708135023713,
+        "p95_cache_seconds": 0.0,
+        "p95_center_seconds": 2.70973409274593,
+        "p95_seconds": 3.777866527531296,
+        "reserved_peak_bytes": 2292187136
+      },
+      "metrics": {
+        "centers": {
+          "final": {
+            "hit_rate": 0.36677839186326633,
+            "invalid_fraction": 0.0017592597399900315,
+            "mean_nearest_l1_m": 1.5890274363618655,
+            "out_of_range_fraction": 0.0,
+            "skipped_frames": 0
+          },
+          "initial": {
+            "hit_rate": 0.20777289884116962,
+            "invalid_fraction": 0.0027669800839009804,
+            "mean_nearest_l1_m": 1.4778701952650641,
+            "out_of_range_fraction": 0.0,
+            "skipped_frames": 0
+          }
+        },
+        "full": {
+          "occupancy_iou": 0.16665526641206405,
+          "per_class_iou": {
+            "barrier": 0.04253850032972575,
+            "bicycle": 0.0,
+            "bus": 0.012200996282515468,
+            "car": 0.18456157550856736,
+            "construction_vehicle": 0.00019989779661526438,
+            "driveable_surface": 0.2566551750602562,
+            "manmade": 0.025740098089275264,
+            "motorcycle": 0.0,
+            "other_flat": 0.06104075346350629,
+            "pedestrian": 0.028961980947797877,
+            "sidewalk": 0.09759789531075178,
+            "terrain": 0.10141962707625345,
+            "traffic_cone": 0.0,
+            "trailer": 0.01828898443780866,
+            "truck": 0.07650969338090206,
+            "vegetation": 0.05812662717411056
+          },
+          "semantic_miou": 0.06024011280363037
+        },
+        "in_frustum": {
+          "occupancy_iou": 0.16319456966733178,
+          "per_class_iou": {
+            "barrier": 0.04286621220942233,
+            "bicycle": 0.0,
+            "bus": 0.012352150423997498,
+            "car": 0.18483985807515285,
+            "construction_vehicle": 0.00020041469265728786,
+            "driveable_surface": 0.249480850782202,
+            "manmade": 0.025784868781425354,
+            "motorcycle": 0.0,
+            "other_flat": 0.06158944872546027,
+            "pedestrian": 0.029015725862392584,
+            "sidewalk": 0.09807812852092813,
+            "terrain": 0.10062987136468929,
+            "traffic_cone": 0.0,
+            "trailer": 0.018318998445181412,
+            "truck": 0.07623503362269582,
+            "vegetation": 0.05823285965501992
+          },
+          "semantic_miou": 0.05985152632257654
+        },
+        "sampling": {
+          "fallback_frequency": 0.0,
+          "mean_candidate_count": 5722081.4907792,
+          "mean_unique_fraction": 1.0
+        }
+      },
+      "native_scores": {
+        "native_miou_percent": 6.024010075634578,
+        "native_occupancy_percent": 16.665538787841797
+      },
+      "training": {
+        "backward_peak_bytes": 9849784832,
+        "fallback_frequency": 0.0,
+        "forward_peak_bytes": 9846248960,
+        "frames": 28130,
+        "frames_per_second": 0.5073941612417349,
+        "iteration_seconds": 55440.13342833519,
+        "mean_candidate_count": 5739729.887771063,
+        "mean_unique_fraction": 1.0,
+        "median_cache_seconds": 0.05974581278860569,
+        "median_center_seconds": 0.05974581278860569,
+        "median_data_seconds": 0.00012612342834472656,
+        "median_seconds": 1.9702154397964478,
+        "optimizer_peak_bytes": 1188471296,
+        "p95_cache_seconds": 0.1201365765184164,
+        "p95_center_seconds": 0.1201365765184164,
+        "p95_data_seconds": 0.00021457672119140625,
+        "p95_seconds": 1.9771790742874145,
+        "reserved_peak_bytes": 11674845184
+      },
+      "training_gpu_hours": 15.583217769425051
+    }
+  },
+  "main_pair": {
+    "full": {
+      "occupancy_iou": {
+        "delta_pp": -5.77100942771997,
+        "interval_95_pp": [
+          -6.2024225209020925,
+          -5.370769112838138
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "semantic_miou": {
+        "delta_pp": -6.803207588932319,
+        "interval_95_pp": [
+          -7.095214148360434,
+          -6.460114053527566
+        ],
+        "valid_bootstrap_draws": 2000
+      }
+    },
+    "in_frustum": {
+      "occupancy_iou": {
+        "delta_pp": -5.727926370629271,
+        "interval_95_pp": [
+          -6.156597302895091,
+          -5.330904124829424
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "semantic_miou": {
+        "delta_pp": -6.788645072429469,
+        "interval_95_pp": [
+          -7.084019917788447,
+          -6.440556624411104
+        ],
+        "valid_bootstrap_draws": 2000
+      }
+    },
+    "sample_order_sha256": "8f2a2dec845cfd8f12d02b6a36e9f4795a676a0ad5d65c995d8e30933888e9ba"
+  },
+  "manifest_sha256": {
+    "train": "885727ae40c4226c52921f6301717c084521155a684b3830ec46cee0e9c0e5e6",
+    "val": "b6ff8f96e47145bd9a369f5e11626fce510c20db8c5d683357f1767418f9aa02"
+  },
+  "pilot": {
+    "difference_38400_minus_12800_pp": {
+      "occupancy_iou": {
+        "delta_pp": -3.202819513092472,
+        "interval_95_pp": [
+          -3.4306977708901027,
+          -2.9962911012325315
+        ]
+      },
+      "semantic_miou": {
+        "delta_pp": -0.501376301214243,
+        "interval_95_pp": [
+          -0.5387551880990674,
+          -0.46354040513823397
+        ]
+      }
+    },
+    "paired_results": {
+      "12800": {
+        "arms": {
+          "learned": {
+            "centers": {
+              "final": {
+                "hit_rate": 0.13515380859375,
+                "invalid_fraction": 0.0007720947265625,
+                "mean_nearest_l1_m": 5.345817205852654,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              },
+              "initial": {
+                "hit_rate": 0.06251220703125,
+                "invalid_fraction": 0.0005352783203125,
+                "mean_nearest_l1_m": 6.4244181777825,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              }
+            },
+            "full": {
+              "occupancy_iou": 0.022586285764735523,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.0,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.048211476633157356,
+                "manmade": 0.0,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 0.0,
+                "terrain": 0.0,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 0.0,
+                "vegetation": 0.0
+              },
+              "semantic_miou": 0.0030132172895723348
+            },
+            "in_frustum": {
+              "occupancy_iou": 0.022423867307943466,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.0,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.04840466215367755,
+                "manmade": 0.0,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 0.0,
+                "terrain": 0.0,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 0.0,
+                "vegetation": 0.0
+              },
+              "semantic_miou": 0.003025291384604847
+            }
+          },
+          "pseudo_lidar": {
+            "centers": {
+              "final": {
+                "hit_rate": 0.24037109375,
+                "invalid_fraction": 0.00140869140625,
+                "mean_nearest_l1_m": 1.564742619585013,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              },
+              "initial": {
+                "hit_rate": 0.2067755126953125,
+                "invalid_fraction": 0.0027001953125,
+                "mean_nearest_l1_m": 1.458082417773985,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              }
+            },
+            "full": {
+              "occupancy_iou": 0.03520782467612012,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.0,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.05140234935596463,
+                "manmade": 0.007679460927402373,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 0.0033476581598875224,
+                "terrain": 0.0031125929578924424,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 4.252725288122138e-05,
+                "vegetation": 0.005892485798061513
+              },
+              "semantic_miou": 0.004467317153255606
+            },
+            "in_frustum": {
+              "occupancy_iou": 0.03368403540739947,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.0,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.046768986285508365,
+                "manmade": 0.007701151602670121,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 0.00328130038123779,
+                "terrain": 0.003133538758204853,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 4.314125886193359e-05,
+                "vegetation": 0.005257983094623151
+              },
+              "semantic_miou": 0.004136631336319138
+            },
+            "sampling": {
+              "fallback_frequency": 0.0,
+              "mean_candidate_count": 5734795.875,
+              "mean_unique_fraction": 1.0
+            }
+          }
+        },
+        "scopes": {
+          "full": {
+            "occupancy_iou": {
+              "delta_pp": 1.2621538911384595,
+              "interval_95_pp": [
+                0.9978354327017355,
+                1.5243505258305032
+              ],
+              "valid_bootstrap_draws": 2000
+            },
+            "semantic_miou": {
+              "delta_pp": 0.14540998636832717,
+              "interval_95_pp": [
+                0.10590781955830243,
+                0.182762721925063
+              ],
+              "valid_bootstrap_draws": 2000
+            }
+          },
+          "in_frustum": {
+            "occupancy_iou": {
+              "delta_pp": 1.1260168099456003,
+              "interval_95_pp": [
+                0.866569686200714,
+                1.378389816007865
+              ],
+              "valid_bootstrap_draws": 2000
+            },
+            "semantic_miou": {
+              "delta_pp": 0.11113399517142913,
+              "interval_95_pp": [
+                0.07134827101298523,
+                0.1484136208499047
+              ],
+              "valid_bootstrap_draws": 2000
+            }
+          }
+        }
+      },
+      "38400": {
+        "arms": {
+          "learned": {
+            "centers": {
+              "final": {
+                "hit_rate": 0.113590087890625,
+                "invalid_fraction": 0.0006905110677083333,
+                "mean_nearest_l1_m": 5.539983074878594,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              },
+              "initial": {
+                "hit_rate": 0.0617144775390625,
+                "invalid_fraction": 0.0005159505208333333,
+                "mean_nearest_l1_m": 6.4046932633664495,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              }
+            },
+            "full": {
+              "occupancy_iou": 0.05884799685862715,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.0,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.1308114650057561,
+                "manmade": 0.00014280672668926406,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 0.0,
+                "terrain": 0.0,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 0.0,
+                "vegetation": 0.0
+              },
+              "semantic_miou": 0.008184641983277835
+            },
+            "in_frustum": {
+              "occupancy_iou": 0.054065774586700914,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.0,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.11987173561513718,
+                "manmade": 0.00014330081063786157,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 0.0,
+                "terrain": 0.0,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 0.0,
+                "vegetation": 0.0
+              },
+              "semantic_miou": 0.00750093977661094
+            }
+          },
+          "pseudo_lidar": {
+            "centers": {
+              "final": {
+                "hit_rate": 0.261343994140625,
+                "invalid_fraction": 0.0013814290364583333,
+                "mean_nearest_l1_m": 1.5681013701053355,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              },
+              "initial": {
+                "hit_rate": 0.20632344563802082,
+                "invalid_fraction": 0.002740478515625,
+                "mean_nearest_l1_m": 1.4590972539988676,
+                "out_of_range_fraction": 0.0,
+                "skipped_frames": 0
+              }
+            },
+            "full": {
+              "occupancy_iou": 0.039441340639087025,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.00026679658500371195,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.06278962046508879,
+                "manmade": 0.002160673360860264,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 9.132081991287501e-05,
+                "terrain": 0.004188029761596492,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 0.0,
+                "vegetation": 0.004503220364636678
+              },
+              "semantic_miou": 0.004624978834818676
+            },
+            "in_frustum": {
+              "occupancy_iou": 0.037749820737435845,
+              "per_class_iou": {
+                "barrier": 0.0,
+                "bicycle": 0.0,
+                "bus": 0.0,
+                "car": 0.00027506697282816684,
+                "construction_vehicle": 0.0,
+                "driveable_surface": 0.06036643025219242,
+                "manmade": 0.0021679192599573594,
+                "motorcycle": 0.0,
+                "other_flat": 0.0,
+                "pedestrian": 0.0,
+                "sidewalk": 9.247387612999328e-05,
+                "terrain": 0.004062919732217455,
+                "traffic_cone": 0.0,
+                "trailer": 0.0,
+                "truck": 0.0,
+                "vegetation": 0.003986710468596742
+              },
+              "semantic_miou": 0.004434470035120134
+            },
+            "sampling": {
+              "fallback_frequency": 0.0,
+              "mean_candidate_count": 5734795.875,
+              "mean_unique_fraction": 1.0
+            }
+          }
+        },
+        "scopes": {
+          "full": {
+            "occupancy_iou": {
+              "delta_pp": -1.9406656219540124,
+              "interval_95_pp": [
+                -2.2623316590809015,
+                -1.6415295918379043
+              ],
+              "valid_bootstrap_draws": 2000
+            },
+            "semantic_miou": {
+              "delta_pp": -0.3559663148459159,
+              "interval_95_pp": [
+                -0.40638922727740373,
+                -0.31068686889915814
+              ],
+              "valid_bootstrap_draws": 2000
+            }
+          },
+          "in_frustum": {
+            "occupancy_iou": {
+              "delta_pp": -1.631595384926507,
+              "interval_95_pp": [
+                -1.963331447055809,
+                -1.3203426046538085
+              ],
+              "valid_bootstrap_draws": 2000
+            },
+            "semantic_miou": {
+              "delta_pp": -0.30664697414908065,
+              "interval_95_pp": [
+                -0.3565773717875251,
+                -0.260824598344873
+              ],
+              "valid_bootstrap_draws": 2000
+            }
+          }
+        }
+      }
+    },
+    "pilot_only": true,
+    "schedule": "both_counts_one_epoch",
+    "seed": 42,
+    "training_steps": 120,
+    "validation_frames": 128
+  },
+  "reference": {
+    "checkpoint_sha256": "e8ff51713b9ccddc5d1ae7f3fe97e2f7c0e82c090faba76fc70baa0920690e8e",
+    "frames": 6019,
+    "git_revision": "bd3ffddd1426d8e4e708c78aa2273590ef888d15",
+    "occupancy_iou_percent": 29.766677856445312,
+    "semantic_miou_percent": 19.08308998681605
+  },
+  "seed": 42,
+  "training_frames": 28130,
+  "upstream_revision": "b7e22bfc04cd6360cdee74be5af7fdace102f0a3",
+  "validation_frames": 6019,
+  "validation_scenes": 150
+}
